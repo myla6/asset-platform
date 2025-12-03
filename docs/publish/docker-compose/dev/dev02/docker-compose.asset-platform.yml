@@ -1,0 +1,12 @@
+version: '3'
+services:
+  asset-platform:
+    image: registry.example.com/asset-platform:dev
+    container_name: asset-platform
+    restart: always
+    environment:
+      - TZ=Asia/Shanghai
+      - DATABASE_URL=${DATABASE_URL}
+      - TTS_GATEWAY=${TTS_GATEWAY}
+    ports:
+      - 3010:3010

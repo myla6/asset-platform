@@ -1,0 +1,80 @@
+{
+	"name": "asset-platform",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"author": "myla6",
+	"packageManager": "pnpm@10.20.0",
+	"scripts": {
+		"dev": "next dev --port 3010 --hostname 0.0.0.0",
+		"build": "next build",
+		"start": "next start --port 3010",
+		"docker:up": "docker-compose up -d",
+		"docker:down": "docker-compose down",
+		"db:pull": "prisma db pull",
+		"db:migrate": "prisma migrate dev",
+		"db:deploy": "prisma migrate deploy",
+		"db:seed": "prisma db seed",
+		"db:studio": "prisma studio",
+		"typecheck": "tsc",
+		"preinstall": "npx -y only-allow pnpm",
+		"postinstall": "prisma generate",
+		"prepare": "husky"
+	},
+	"lint-staged": {
+		"*.{ts,tsx,js,jsx}": [
+			"eslint"
+		],
+		"*.{ts,tsx,js,mjs,cjs,jsx,json,html,yml,css,md}": [
+			"prettier --write"
+		]
+	},
+	"dependencies": {
+		"@ant-design/icons": "^6.1.0",
+		"@ant-design/nextjs-registry": "^1.2.0",
+		"@ant-design/pro-components": "^2.8.10",
+		"@ant-design/v5-patch-for-react-19": "^1.0.3",
+		"@dnd-kit/core": "^6.3.1",
+		"@dnd-kit/modifiers": "^9.0.0",
+		"@dnd-kit/sortable": "^10.0.0",
+		"@dnd-kit/utilities": "^3.2.2",
+		"@prisma/client": "^6.19.0",
+		"antd": "^5.27.6",
+		"bcrypt": "^6.0.0",
+		"dayjs": "^1.11.18",
+		"jose": "^6.1.0",
+		"next": "16.0.0",
+		"pino": "^10.1.0",
+		"pino-roll": "^4.0.0",
+		"prisma": "^6.19.0",
+		"react": "19.2.0",
+		"react-dom": "19.2.0",
+		"zod": "^4.1.12"
+	},
+	"devDependencies": {
+		"@commitlint/cli": "^20.1.0",
+		"@commitlint/config-conventional": "^20.0.0",
+		"@tailwindcss/postcss": "^4",
+		"@types/bcrypt": "^6.0.0",
+		"@types/node": "^20",
+		"@types/react": "^19",
+		"@types/react-dom": "^19",
+		"dotenv": "^17.2.3",
+		"eslint": "^9",
+		"eslint-config-next": "16.0.0",
+		"husky": "^9.1.7",
+		"lint-staged": "^16.2.6",
+		"pino-pretty": "^13.1.2",
+		"prettier": "^3.6.2",
+		"tailwindcss": "^4",
+		"tsx": "^4.20.6",
+		"typescript": "^5"
+	},
+	"engines": {
+		"node": ">=20.12.0"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/myla6/asset-platform.git"
+	}
+}

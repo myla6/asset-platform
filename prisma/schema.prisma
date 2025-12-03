@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Timbre {
+  id           String   @id @default(cuid())
+  name         String // 音色名称
+  sort         Int      @default(autoincrement()) // 音色排序
+  platformName String // 平台名称
+  platformCode String // 平台代码
+  externalName String // 外部音色名称
+  externalCode String // 外部音色代码
+  gender       Gender   @default(NEUTRAL) // 性别
+  status       Status   @default(ENABLED) // 状态
+  recommended  Boolean  @default(false) // 是否推荐
+  text         String   @default("") // 试听音频文本
+  demoUrl      String   @default("") // 试听音频URL
+  formula      Json // 配方参数（JSON格式）
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  deleted      Boolean  @default(false)
+
+  @@map("timbres")
+}
+
+enum Gender {
+  MALE // 男
+  FEMALE // 女
+  NEUTRAL // 中性
+}
+
+enum Status {
+  ENABLED // 启用
+  DISABLED // 禁用
+}
