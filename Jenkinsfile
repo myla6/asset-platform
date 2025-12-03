@@ -23,7 +23,7 @@ pipeline {
                 docker build \
                   --build-arg DATABASE_URL="$DATABASE_URL" \
                   -t ${IMAGE_NAME}:${IMAGE_TAG} \
-                  -f Dockerfile-prod .
+                  -f Dockerfile-dev .
                 '''
             }
         }
