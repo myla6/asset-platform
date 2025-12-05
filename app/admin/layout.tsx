@@ -3,8 +3,8 @@ import { AdminLayout } from '@/components/AdminLayout'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-	title: '管理页面-奇觅',
-	description: '奇觅素材中台',
+	title: '管理页面',
+	description: '素材中台',
 }
 
 export default function RootLayout({

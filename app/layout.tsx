@@ -10,8 +10,8 @@ import './globals.css'
 dayjs.locale('zh-cn')
 
 export const metadata: Metadata = {
-	title: '奇觅素材中台',
-	description: '奇觅素材中台',
+	title: '素材中台',
+	description: '素材中台',
 }
 
 export default function RootLayout({

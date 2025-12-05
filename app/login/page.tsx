@@ -48,7 +48,7 @@ export default function Login() {
 			<div className="relative z-10">
 				<Card
 					className="w-full max-w-md shadow-2xl backdrop-blur-sm bg-white/90 border-0"
-					title={<div className="text-center text-2xl font-bold text-gray-800">奇觅素材中台</div>}
+					title={<div className="text-center text-2xl font-bold text-gray-800">素材中台</div>}
 				>
 					<Form form={form} name="login" onFinish={onFinish} layout="vertical">
 						<Form.Item label="用户名" name="username" rules={[formValidators.username]}>
