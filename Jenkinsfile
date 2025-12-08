@@ -10,10 +10,12 @@ pipeline {
 
         stage('Deploy to Cloud') {
             steps {
-                // 这里的 ssh-root-asset-platform 要和你在 Jenkins 凭据里配置的 ID 一致
-                sshagent (credentials: ['ssh-root-asset-platform']) {
+                // 把 SSH 私钥绑定到一个临时文件变量 SSH_KEY
+                withCredentials([sshUserPrivateKey(credentialsId: 'ssh-root-asset-platform',
+                                                  keyFileVariable: 'SSH_KEY',
+                                                  usernameVariable: 'SSH_USER')]) {
                     sh '''
-                    ssh -o StrictHostKeyChecking=no root@47.108.198.49 '
+                    ssh -i "$SSH_KEY" -o StrictHostKeyChecking=no root@47.108.198.49 '
                       cd /root/asset-platform &&
                       git pull origin main &&
                       pnpm install &&
