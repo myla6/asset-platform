@@ -13,6 +13,22 @@ jobs:
       - name: Checkout (for logging only)
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install pnpm
+        run: npm install -g pnpm@10.20.0
+
+      - name: Install deps & build (on CI)
+        run: |
+          pnpm install
+          pnpm build
+        env:
+          CI: false
+          NEXT_TELEMETRY_DISABLED: 1
+
       - name: Prepare SSH key
         env:
           SSH_KEY_B64: ${{ secrets.SSH_KEY_B64 }}
@@ -26,7 +42,7 @@ jobs:
 
       - name: Sync project to server (keep .env)
         run: |
-          rsync -az --delete --exclude='.env' \
+          rsync -az --delete --exclude='.env' --exclude='node_modules' --exclude='.git' \
             -e "ssh -i ~/.ssh/gha_key -o StrictHostKeyChecking=no" \
             ./ root@${{ secrets.SSH_HOST }}:/root/asset-platform
 
@@ -43,6 +59,5 @@ jobs:
             export DATABASE_URL="${DATABASE_URL}"
             pnpm install
             pnpm db:deploy
-            pnpm build
             pm2 restart asset-platform || pm2 start "pnpm exec next start --port 3010 --hostname 0.0.0.0" --name asset-platform
           EOF
