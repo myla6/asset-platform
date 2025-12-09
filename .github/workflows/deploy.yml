@@ -3,7 +3,7 @@ name: Deploy asset-platform
 on:
   push:
     branches:
-      - main
+      - main # 推到 main 时自动部署
 
 jobs:
   deploy:
@@ -18,13 +18,15 @@ jobs:
           SSH_KEY_B64: ${{ secrets.SSH_KEY_B64 }}
         run: |
           mkdir -p ~/.ssh
+          # 从 base64 Secret 还原出真正的私钥
           echo "$SSH_KEY_B64" | base64 -d > ~/.ssh/gha_key
           chmod 600 ~/.ssh/gha_key
+          # 避免首次连接提示 yes/no
           ssh-keyscan -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts
 
-      - name: Sync project to server
+      - name: Sync project to server (keep .env)
         run: |
-          rsync -az --delete \
+          rsync -az --delete --exclude='.env' \
             -e "ssh -i ~/.ssh/gha_key -o StrictHostKeyChecking=no" \
             ./ root@${{ secrets.SSH_HOST }}:/root/asset-platform
 
