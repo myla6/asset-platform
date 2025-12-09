@@ -6,7 +6,7 @@ export default function Admin() {
 	return (
 		<div>
 			<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-				<h1>仪表板</h1>
+				<h1>仪表板111</h1>
 			</div>
 
 			<Row gutter={16} style={{ marginBottom: 24 }}>
