@@ -1,0 +1,42 @@
+name: CI - Build asset-platform
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install pnpm
+        run: npm install -g pnpm@10.20.0
+
+      - name: Install dependencies
+        run: pnpm install
+        env:
+          # 你本地用的是淘宝源，可以在云端也用同一个
+          PNPM_HOME: ~/.pnpm
+
+      # 可选：以后加上 lint / test
+      # - name: Lint
+      #   run: pnpm lint
+
+      - name: Build (Next.js production build)
+        run: pnpm build
+        env:
+          # 避免 Next 在 CI 环境下因为 warning 直接 fail
+          CI: false
+          NEXT_TELEMETRY_DISABLED: 1
