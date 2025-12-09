@@ -1,0 +1,37 @@
+name: Deploy asset-platform
+
+on:
+  push:
+    branches:
+      - main # 推到 main 时自动部署
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout (for logging only)
+        uses: actions/checkout@v4
+
+      - name: Prepare SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/gha_key
+          chmod 600 ~/.ssh/gha_key
+          # 避免首次连接提示 yes/no
+          ssh-keyscan -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Deploy via SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          ssh -i ~/.ssh/gha_key $SSH_USER@$SSH_HOST << 'EOF'
+            set -e
+            cd /root/asset-platform
+            git pull origin main
+            pnpm install
+            pnpm db:deploy
+            pnpm build
+            pm2 restart asset-platform || pm2 start "pnpm exec next start --port 3010 --hostname 0.0.0.0" --name asset-platform
+          EOF
