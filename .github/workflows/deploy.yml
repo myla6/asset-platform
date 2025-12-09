@@ -34,10 +34,13 @@ jobs:
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
-          ssh -i ~/.ssh/gha_key $SSH_USER@$SSH_HOST << 'EOF'
+          ssh -i ~/.ssh/gha_key $SSH_USER@$SSH_HOST << EOF
             set -e
             cd /root/asset-platform
+            # 把 GitHub Secret 里的 DATABASE_URL 传给远程环境
+            export DATABASE_URL="${DATABASE_URL}"
             pnpm install
             pnpm db:deploy
             pnpm build
