@@ -16,7 +16,7 @@ jobs:
       - name: Prepare SSH key
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/gha_key
+          echo "${{ secrets.SSH_KEY_B64 }}" > ~/.ssh/gha_key
           chmod 600 ~/.ssh/gha_key
           # 避免首次连接提示 yes/no
           ssh-keyscan -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts
