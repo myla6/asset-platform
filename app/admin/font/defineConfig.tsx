@@ -6,7 +6,12 @@ import { OperationModal } from './components/OperationModal'
 interface IProps {
 	refresh: () => void
 	onDelete: (id: string) => void
-	onToggleStatus: (id: string, status: Status) => void
+	/**
+	 * 更新状态
+	 * @param status 目标状态
+	 * @param ids 可选的 id 列表，不传时由调用方决定
+	 */
+	onToggleStatus: (status: Status, ids?: string[]) => void | Promise<void>
 }
 
 const StatusOptions = [
@@ -55,7 +60,7 @@ export const getColumns = (props: IProps) => [
 				checkedChildren="启用"
 				unCheckedChildren="禁用"
 				onChange={(checked) =>
-					props.onToggleStatus(record.id, checked ? Status.ENABLED : Status.DISABLED)
+					props.onToggleStatus(checked ? Status.ENABLED : Status.DISABLED, [record.id])
 				}
 			/>
 		),
