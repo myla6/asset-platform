@@ -1,11 +1,10 @@
 'use server'
 
-import { IDataResult, TTS_GATEWAY } from '@/model/common'
+import { IDataResult } from '@/model/common'
 import { prisma } from '@/model/prisma'
 import { timbreSchema } from '@/model/timbre'
 import { Gender, Status, Timbre } from '@prisma/client'
 import { z } from 'zod'
-import { typedFetch } from './common'
 
 /**
  * 创建音色
@@ -16,7 +15,7 @@ export async function createTimbre(data: z.infer<typeof timbreSchema>): Promise<
 		const validatedData = timbreSchema.parse(data)
 
 		// 创建音色
-		const newTimbre = await prisma.timbre.create({
+		await prisma.timbre.create({
 			data: {
 				...validatedData,
 				createdAt: new Date(),
@@ -24,8 +23,6 @@ export async function createTimbre(data: z.infer<typeof timbreSchema>): Promise<
 				deleted: false,
 			},
 		})
-
-		createDemoUrl(newTimbre.id, JSON.stringify(data.formula))
 
 		return {
 			code: 0,
@@ -78,8 +75,6 @@ export async function updateTimbre(id: string, data: z.infer<typeof timbreSchema
 				updatedAt: new Date(),
 			},
 		})
-
-		createDemoUrl(id, JSON.stringify(data.formula))
 
 		return {
 			code: 0,
@@ -336,190 +331,6 @@ export async function toggleTimbreRecommended(id: string): Promise<IDataResult<b
 			code: -1,
 			message: '切换推荐状态失败',
 			data: false,
-		}
-	}
-}
-
-/**
- * 创建试听音频合成任务
- * @param id
- * @param formula
- */
-async function createDemoUrl(id: string, formula: string) {
-	typedFetch<{
-		task_id: string
-	}>(`${TTS_GATEWAY}/handle_async/tts_task/v1`, {
-		body: formula,
-	})
-		.then((res) => {
-			if (res.code === 0) {
-				const taskId = res.data.task_id
-				if (!taskId) {
-					console.error('No task_id received from TTS service')
-					return
-				}
-
-				// 轮询生成结果，最多轮询30次（20秒超时）
-				let pollCount = 0
-				const maxPolls = 30
-				const pollInterval = 2000
-
-				const pollTask = () => {
-					++pollCount
-
-					if (pollCount > maxPolls) {
-						console.error(`Demo audio generation timeout for timbre ${id}`)
-						return
-					}
-
-					typedFetch<{
-						// 等于-1 直接中断轮询
-						status: -1
-						result?: {
-							url: string
-							// 1 处理中 2 成功 3 失败
-							status: 1 | 2 | 3
-						}
-					}>(`${TTS_GATEWAY}/query/v1`, {
-						body: JSON.stringify({
-							task_id: taskId,
-						}),
-					})
-						.then((res) => {
-							if (res.code === 0) {
-								if (res.data.status === -1) {
-									throw new Error('query 轮询任务执行失败', {
-										cause: JSON.stringify(res),
-									})
-								}
-								// 成功
-								if (res.data?.result?.status === 2) {
-									prisma.timbre
-										.update({
-											where: { id },
-											data: {
-												demoUrl: res.data.result.url,
-												updatedAt: new Date(),
-											},
-										})
-										.catch((error) => {
-											console.error('更新 demoUrl 到数据库失败:', error)
-										})
-								} else if (res.data.status === 3) {
-									// 失败
-									console.error(`语音合成失败 ${taskId}`)
-								} else {
-									// 继续轮询
-									setTimeout(pollTask, pollInterval)
-								}
-							} else {
-								console.error('query 接口 code 不为 0', res)
-							}
-						})
-						.catch((error) => {
-							console.error(error)
-							// 继续轮询
-							setTimeout(pollTask, pollInterval)
-						})
-				}
-
-				// 开始轮询
-				setTimeout(pollTask, pollInterval)
-			}
-		})
-		.catch((error) => {
-			console.error('Create demoUrl task error:', error)
-		})
-}
-
-/**
- * 根据平台语音模型 CODE 如（豆包语音合成）获取平台音色（发音人 Speaker）配置
- * @param config
- * @returns
- */
-export async function getPlatfromTimbreConfigList(config: { platformCode: string }) {
-	try {
-		const {
-			code = 0,
-			data,
-			message = '获取平台音色列表配置成功',
-		} = await typedFetch<{
-			result: {
-				id: number
-				name: string
-				voice_type: string
-			}[]
-		}>(`${TTS_GATEWAY}/handle/tts_timbre_list/v1`, {
-			body: JSON.stringify({
-				platform: config.platformCode,
-			}),
-		})
-
-		return {
-			code,
-			data: data.result ?? [],
-			message,
-		}
-	} catch (error) {
-		console.error('getPlatfromTimbreConfigList error:', error)
-		return {
-			code: -1,
-			message: '获取平台音色列表配置失败',
-		}
-	}
-}
-
-/**
- * 根据外部音色（发音人 Speaker）的 ID 获取各类音色个性化配置
- * @param config
- * @returns
- */
-export async function getExternalTimbreConfigDetailsById(config: { id: number }) {
-	try {
-		const {
-			code = 0,
-			data,
-			message = '获取外部音色情感配置成功',
-		} = await typedFetch<{
-			result: {
-				// 字段 code
-				field: string
-				// 字段名称
-				field_name: string
-				// 字段类型
-				filed_type: 'text' | 'int' | 'float' | 'select'
-				// 是否必填 1 为必填
-				required: 0 | 1
-				filed_value_options: // 只有 filed_type 为 select 时才为数组
-				| {
-							name: string
-							value: string
-					  }[]
-					| {
-							max: number
-							min: number
-					  }
-				// 1 表示需要在表单显示出来，否则就 hidden，但是新增编辑需要传回来
-				show: 0 | 1
-				// 当 show 为 1 时候，用这个当做默认值
-				filed_value: any
-			}[]
-		}>(`${TTS_GATEWAY}/handle/tts_timbre_config/v1`, {
-			body: JSON.stringify({
-				timbre_id: config.id,
-			}),
-		})
-
-		return {
-			code,
-			data: data.result ?? [],
-			message,
-		}
-	} catch (error) {
-		console.error('getExternalTimbreEmotionById error:', error)
-		return {
-			code: -1,
-			message: '获取外部音色情感配置失败',
 		}
 	}
 }

@@ -3,7 +3,6 @@ import { EditOutlined } from '@ant-design/icons'
 import { Gender, Status } from '@prisma/client'
 import { Button, Space, Switch } from 'antd'
 import dayjs from 'dayjs'
-import { AudiosCom } from './components/AudiosCom'
 import { OperationModal } from './components/OperationModal'
 
 interface IProps {
@@ -106,11 +105,6 @@ export const getColumns = (props: IProps) => [
 		title: '推荐',
 		dataIndex: 'recommended',
 		render: (recommended: string) => <div>{recommended ? '是' : '否'}</div>,
-	},
-	{
-		title: '试听音频',
-		dataIndex: 'demoUrl',
-		render: (text: string, record: any) => (text ? <AudiosCom record={record} /> : '-'),
 	},
 	{
 		title: '排序',

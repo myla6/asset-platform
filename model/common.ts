@@ -7,11 +7,6 @@ export enum ResultCode {
 }
 
 /**
- * 语言转文字服务网关
- */
-export const TTS_GATEWAY = process.env.TTS_GATEWAY
-
-/**
  * 项目默认的分页结构
  */
 export interface IPaginationList<T> {

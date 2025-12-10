@@ -2,18 +2,11 @@
 
 import { createZodFormValidator, validateFormWithZod } from '@/lib/zodAntdResolver'
 import { timbreSchema } from '@/model/timbre'
-import {
-	createTimbre,
-	getExternalTimbreConfigDetailsById,
-	getPlatfromTimbreConfigList,
-	updateTimbre,
-} from '@/services/timbre'
-import { Form, Input, message, Modal, Radio, Select, Switch } from 'antd'
-import { useWatch } from 'antd/es/form/Form'
+import { createTimbre, updateTimbre } from '@/services/timbre'
+import { Form, Input, message, Modal, Radio, Switch } from 'antd'
 import React, { ReactHTMLElement, useState } from 'react'
 import z from 'zod'
 import { FilterOptions } from '../defineConfig'
-import GetFormItemByFieldType from './GetFormItemByFieldType'
 
 export interface OperationModalProps {
 	trigger: React.ReactNode
@@ -28,11 +21,6 @@ export const OperationModal: React.FC<OperationModalProps> = ({ trigger, type, d
 	const [visible, setVisible] = useState(false)
 	const [messageApi, contextHolder] = message.useMessage()
 	const [form] = Form.useForm<any>()
-	const [externalOptions, setExternalOptions] = useState<{ label: string; value: string; id: number }[] | undefined>([])
-	const [formulaFields, setFormulaFields] = useState<
-		Awaited<ReturnType<typeof getExternalTimbreConfigDetailsById>>['data']
-	>([])
-	const platformCode = useWatch('platformCode', form)
 
 	const timbreValidator = createZodFormValidator(timbreSchema)
 
@@ -49,7 +37,7 @@ export const OperationModal: React.FC<OperationModalProps> = ({ trigger, type, d
 		await form.validateFields()
 		const values = trimObjectValues(form.getFieldsValue(true))
 
-		const { name, text, platformCode, externalCode, gender, status, recommended, ...dynamicFormula } = values
+		const { name, text, platformCode, externalCode, gender, status, recommended } = values
 		const data: z.infer<typeof timbreSchema> = {
 			name,
 			platformCode,
@@ -64,7 +52,6 @@ export const OperationModal: React.FC<OperationModalProps> = ({ trigger, type, d
 			formula: {
 				text,
 				platform: platformCode,
-				...dynamicFormula,
 			},
 		}
 
@@ -93,50 +80,6 @@ export const OperationModal: React.FC<OperationModalProps> = ({ trigger, type, d
 		}
 	}
 
-	const fetchExternalOptions = async (platformCode?: string) => {
-		if (!platformCode) {
-			setExternalOptions([])
-			return
-		}
-		const res = await getPlatfromTimbreConfigList({ platformCode })
-		if (res.code === 0) {
-			if (detailInfo) {
-				const externalId = res.data?.find((item) => item.voice_type === detailInfo.externalCode)?.id
-				if (externalId) {
-					fetchEmotionOptions(externalId)
-				}
-			}
-			setExternalOptions(
-				res.data?.map((item) => ({
-					id: item.id,
-					label: item.name,
-					value: item.voice_type,
-				})),
-			)
-		}
-	}
-
-	const fetchEmotionOptions = async (externalId: number) => {
-		const res = await getExternalTimbreConfigDetailsById({ id: externalId })
-		if (res.code === 0) {
-			setFormulaFields(res.data ?? [])
-		}
-	}
-
-	const updateExternalOptions = (platformCode: string) => {
-		form.setFieldsValue({
-			externalCode: undefined,
-		})
-		fetchExternalOptions(platformCode)
-	}
-
-	const updateEmotionOptions = (id: number) => {
-		form.setFieldsValue({
-			emotion: undefined,
-		})
-		fetchEmotionOptions(id)
-	}
-
 	const initForm = () => {
 		if (!detailInfo) {
 			form.setFieldsValue({
@@ -145,12 +88,7 @@ export const OperationModal: React.FC<OperationModalProps> = ({ trigger, type, d
 			})
 			return
 		}
-		form.setFieldsValue({
-			...detailInfo,
-			...detailInfo.formula,
-			formula: undefined,
-		})
-		fetchExternalOptions(detailInfo?.platformCode)
+		form.setFieldsValue(detailInfo)
 	}
 
 	const handleCancel = () => {
@@ -167,8 +105,6 @@ export const OperationModal: React.FC<OperationModalProps> = ({ trigger, type, d
 				afterOpenChange={(open) => {
 					if (!open) {
 						form.resetFields()
-						setExternalOptions([])
-						setFormulaFields([])
 					} else {
 						initForm()
 					}
@@ -184,42 +120,10 @@ export const OperationModal: React.FC<OperationModalProps> = ({ trigger, type, d
 							<Input placeholder="请输入名称" />
 						</Form.Item>
 						<Form.Item label="渠道" name="platformCode" rules={[timbreValidator.platformCode]}>
-							<Radio.Group
-								optionType="button"
-								options={FilterOptions.Platform}
-								disabled={type === 'edit'}
-								onChange={(e) => {
-									const code = e.target.value
-									updateExternalOptions(code)
-									form.setFieldValue('platformCode', code)
-								}}
-							/>
+							<Radio.Group optionType="button" options={FilterOptions.Platform} disabled={type === 'edit'} />
 						</Form.Item>
-						<Form.Item
-							label="外部音色代码"
-							name="externalCode"
-							hidden={!platformCode}
-							dependencies={['platformCode']}
-							rules={[timbreValidator.externalCode]}
-						>
-							<Select
-								placeholder="请选择"
-								options={externalOptions}
-								showSearch
-								disabled={type === 'edit'}
-								onSelect={(value) => {
-									const externalId = externalOptions?.find((item) => item.value === value)?.id
-									if (externalId) {
-										updateEmotionOptions(externalId)
-									}
-								}}
-								optionRender={(props: Record<string, any>) => (
-									<div className="gap-[5px]">
-										<div className="text-[14px] text-[#666666]">{props.label}</div>
-										<div className="text-[12px] text-[#999999]">{props.value}</div>
-									</div>
-								)}
-							/>
+						<Form.Item label="外部音色代码" name="externalCode" rules={[timbreValidator.externalCode]}>
+							<Input placeholder="请输入外部音色代码" />
 						</Form.Item>
 						<Form.Item label="音色性别" name="gender" rules={[timbreValidator.gender]}>
 							<Radio.Group optionType="button" options={FilterOptions.Gender} />
@@ -233,9 +137,6 @@ export const OperationModal: React.FC<OperationModalProps> = ({ trigger, type, d
 						<Form.Item label="文案" name="text" rules={[timbreValidator.text]}>
 							<Input placeholder="请输入文案" />
 						</Form.Item>
-						{formulaFields?.map((item) => (
-							<GetFormItemByFieldType key={item.field} {...item} />
-						))}
 					</Form>
 				</div>
 			</Modal>
