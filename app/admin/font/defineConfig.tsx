@@ -59,9 +59,7 @@ export const getColumns = (props: IProps) => [
 				checked={text === Status.ENABLED}
 				checkedChildren="启用"
 				unCheckedChildren="禁用"
-				onChange={(checked) =>
-					props.onToggleStatus(checked ? Status.ENABLED : Status.DISABLED, [record.id])
-				}
+				onChange={(checked) => props.onToggleStatus(checked ? Status.ENABLED : Status.DISABLED, [record.id])}
 			/>
 		),
 	},
@@ -82,9 +80,7 @@ export const getColumns = (props: IProps) => [
 	},
 	{
 		title: '创建时间',
-		render: (_: any, record: any) => (
-			<Tag>{dayjs(record.createdAt).format('YYYY-MM-DD HH:mm:ss')}</Tag>
-		),
+		render: (_: any, record: any) => <Tag>{dayjs(record.createdAt).format('YYYY-MM-DD HH:mm:ss')}</Tag>,
 	},
 	{
 		title: '操作',
@@ -109,5 +105,3 @@ export const getColumns = (props: IProps) => [
 		),
 	},
 ]
-
-
