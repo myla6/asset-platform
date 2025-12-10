@@ -8,9 +8,4 @@ export const fontSchema = z.object({
 	fontWeight: z.string().min(1, '字重不能为空'),
 	previewText: z.string().max(100, '预览文案最多 100 个字').optional().default(''),
 	status: z.enum(['ENABLED', 'DISABLED']),
-	sort: z.number().int().optional(),
-}) satisfies z.ZodType<
-	Omit<Font, 'id' | 'createdAt' | 'updatedAt' | 'deleted'> & {
-		sort?: number
-	}
->
+}) satisfies z.ZodType<Omit<Font, 'id' | 'createdAt' | 'updatedAt' | 'deleted' | 'sort'>>

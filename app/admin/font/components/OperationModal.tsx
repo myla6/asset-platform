@@ -35,7 +35,6 @@ export const OperationModal: React.FC<OperationModalProps> = ({ trigger, type, d
 			fontWeight: values.fontWeight?.trim(),
 			previewText: values.previewText?.trim?.() || '',
 			status: values.status,
-			sort: values.sort,
 		}
 
 		const res = await validateFormWithZod(fontSchema, data)
