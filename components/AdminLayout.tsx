@@ -8,6 +8,7 @@ import {
 	MenuFoldOutlined,
 	MenuUnfoldOutlined,
 	MutedOutlined,
+	FontSizeOutlined,
 	UserOutlined,
 } from '@ant-design/icons'
 import { Avatar, Button, Dropdown, Layout, Menu, message, Space, theme, Typography } from 'antd'
@@ -98,6 +99,11 @@ export function AdminLayout({ children }: PropsWithChildren) {
 							key: '2',
 							icon: <MutedOutlined />,
 							label: <Link href="/admin/timbre">音色管理</Link>,
+						},
+						{
+							key: '3',
+							icon: <FontSizeOutlined />,
+							label: <Link href="/admin/font">字体管理</Link>,
 						},
 					]}
 					style={{

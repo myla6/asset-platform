@@ -38,6 +38,30 @@ model Timbre {
   @@map("timbres")
 }
 
+/// 字体配置
+model Font {
+  id          String  @id @default(cuid())
+  /// 字体名称（给运营/前端选的名字）
+  name        String
+  /// CSS font-family 字符串
+  cssFamily   String
+  /// 基础字号（px）
+  baseSize    Int      @default(14)
+  /// 字重（如 400 / 500 / 600），字符串方便兼容关键字
+  fontWeight  String   @default("400")
+  /// 预览文案
+  previewText String   @default("")
+  /// 启用状态
+  status      Status   @default(ENABLED)
+  /// 排序
+  sort        Int      @default(autoincrement())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deleted     Boolean  @default(false)
+
+  @@map("fonts")
+}
+
 enum Gender {
   MALE // 男
   FEMALE // 女

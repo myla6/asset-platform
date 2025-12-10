@@ -69,12 +69,12 @@ docker-compose down -v
 # 查看数据库日志
 docker-compose logs postgres
 
-# 进入数据库容器
-docker-compose exec postgres psql -U max -d asset_platform_local
+# 进入数据库容器（默认账号密码都是 postgres）
+docker-compose exec postgres psql -U postgres -d asset_platform_local
 
 # 备份数据库
-docker-compose exec postgres pg_dump -U max asset_platform_local > backup.sql
+docker-compose exec postgres pg_dump -U postgres asset_platform_local > backup.sql
 
 # 恢复数据库
-docker-compose exec -T postgres psql -U max -d asset_platform_local < backup.sql
+docker-compose exec -T postgres psql -U postgres -d asset_platform_local < backup.sql
 ```
