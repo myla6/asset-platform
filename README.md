@@ -24,6 +24,38 @@ DATABASE_URL=xxx
 语音转文字服务
 TTS_GATEWAY=xxx
 
+### 图片管理（阿里云 OSS 私有桶：预签名 PUT 上传 + 预签名 GET 预览）
+
+本项目的 `/admin/image` 图片管理走 **OSS 私有桶**最佳实践：前端不接触密钥，上传/预览都通过服务端生成短时签名 URL。
+
+#### 需要的环境变量
+
+```bash
+# OSS
+OSS_ACCESS_KEY_ID=xxx
+OSS_ACCESS_KEY_SECRET=xxx
+OSS_BUCKET=asset-platform-img
+OSS_ENDPOINT_HOST=oss-cn-chengdu.aliyuncs.com
+
+# 可选：如果你后续加了 CDN / 自定义域名，填 https://img.xxx.com
+# OSS_PUBLIC_BASE_URL=
+```
+
+#### OSS 控制台必须配置
+
+- **Bucket 权限**：私有（并保持“阻止公共访问”开启也没问题）
+- **CORS**（跨域规则，至少包含）：
+  - AllowedOrigin：先用 `*` 跑通，稳定后改成你的后台域名（如 `http://<server-ip>:3010`）
+  - AllowedMethod：`PUT` `GET` `HEAD`
+  - AllowedHeader：`*`
+  - ExposeHeader：`ETag`
+
+#### 功能验证
+
+- 登录后访问：`/admin/image`
+- 拖拽上传一张图片
+- 列表能看到缩略图（注意：预览 URL 是短时签名链接，会过期，刷新会重新签名）
+
 ```bash
 # 安装依赖包
 $ pnpm i

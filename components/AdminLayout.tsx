@@ -4,11 +4,12 @@ import { isAuthenticated, logout } from '@/services/auth'
 import {
 	BellOutlined,
 	DashboardOutlined,
+	FontSizeOutlined,
 	LogoutOutlined,
 	MenuFoldOutlined,
 	MenuUnfoldOutlined,
 	MutedOutlined,
-	FontSizeOutlined,
+	PictureOutlined,
 	UserOutlined,
 } from '@ant-design/icons'
 import { Avatar, Button, Dropdown, Layout, Menu, message, Space, theme, Typography } from 'antd'
@@ -104,6 +105,11 @@ export function AdminLayout({ children }: PropsWithChildren) {
 							key: '3',
 							icon: <FontSizeOutlined />,
 							label: <Link href="/admin/font">字体管理</Link>,
+						},
+						{
+							key: '4',
+							icon: <PictureOutlined />,
+							label: <Link href="/admin/image">图片管理</Link>,
 						},
 					]}
 					style={{

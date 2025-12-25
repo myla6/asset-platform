@@ -62,6 +62,29 @@ model Font {
   @@map("fonts")
 }
 
+/// 图片素材
+model ImageAsset {
+  id           String   @id @default(cuid())
+  /// 原始文件名
+  name         String
+  /// OBS 对象 key（包含前缀路径）
+  objectKey    String   @unique
+  /// 可访问 URL（通常是 public bucket 的直链；或你自己的 CDN 域名）
+  url          String
+  /// 文件大小（bytes）
+  size         Int      @default(0)
+  /// MIME
+  contentType  String   @default("")
+  /// 图片宽高（可选：后续可在前端读取后回写）
+  width        Int?
+  height       Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  deleted      Boolean  @default(false)
+
+  @@map("image_assets")
+}
+
 enum Gender {
   MALE // 男
   FEMALE // 女
