@@ -1,4 +1,4 @@
-import { platformList } from '@/model/timbre'
+import { PlatformItem, platformList } from '@/model/timbre'
 import { EditOutlined } from '@ant-design/icons'
 import { Gender, Status } from '@prisma/client'
 import { Button, Space, Switch } from 'antd'
@@ -26,7 +26,7 @@ const GenderMap = {
 	NEUTRAL: '中性',
 }
 
-const PlatformOptions = platformList.map((item) => ({
+const PlatformOptions = platformList.map((item: PlatformItem) => ({
 	label: item.name,
 	value: item.platform,
 }))

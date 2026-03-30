@@ -25,17 +25,9 @@ export const timbreSchema = z.object({
 	formula: formulaSchema,
 }) satisfies z.ZodType<Omit<Timbre, 'id' | 'sort' | 'createdAt' | 'updatedAt' | 'deleted'>>
 
-export const platformList = [
-	{
-		name: '豆包语音合成(异步)',
-		platform: 'doubao_tts_v3_async',
-	},
-	{
-		name: '豆包语音合成',
-		platform: 'doubao_tts_v3',
-	},
-	{
-		name: '豆包语音生成',
-		platform: 'doubao_tts_v1',
-	},
-]
+export interface PlatformItem {
+	name: string
+	platform: string
+}
+
+export const platformList: PlatformItem[] = []

@@ -4,8 +4,6 @@ declare namespace NodeJS {
 		DATABASE_URL: string
 		// JWT 密钥
 		JWT_SECRET: string
-		// 依赖的文字合成语音服务网关
-		TTS_GATEWAY: string
 
 		/**
 		 * 阿里云 OSS（私有桶 + 预签名直传/预览）

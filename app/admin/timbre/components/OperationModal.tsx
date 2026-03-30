@@ -41,7 +41,9 @@ export const OperationModal: React.FC<OperationModalProps> = ({ trigger, type, d
 		const data: z.infer<typeof timbreSchema> = {
 			name,
 			platformCode,
-			platformName: FilterOptions.Platform.find((item) => item.value === platformCode)?.label || '',
+			platformName:
+				FilterOptions.Platform.find((item: { label: string; value: string }) => item.value === platformCode)?.label ||
+				'',
 			externalCode,
 			externalName: externalCode,
 			gender,

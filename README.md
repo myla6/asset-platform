@@ -21,9 +21,6 @@ $ pnpm dev
 数据库地址
 DATABASE_URL=xxx
 
-语音转文字服务
-TTS_GATEWAY=xxx
-
 ### 图片管理（阿里云 OSS 私有桶：预签名 PUT 上传 + 预签名 GET 预览）
 
 本项目的 `/admin/image` 图片管理走 **OSS 私有桶**最佳实践：前端不接触密钥，上传/预览都通过服务端生成短时签名 URL。
